@@ -59,3 +59,21 @@ end
     @test fails("@think(intent=\"x\") { }", "HERMETIC_GATE")
     @test fails("@act(op=\"tithe\") { }", "CAPABILITY_CHECK")
 end
+
+@testset "genesis seal example is a tithe-only fragment, not a seal" begin
+    src = read(joinpath(@__DIR__, "..", "examples", "genesis_seal.oso"), String)
+    program = ir(src; block_number = 7)
+    @test length(program) == 1  # not an empty-program false positive or a hidden mint
+    @test only(program)["opcode"] == byte("TITHE")
+    @test only(program)["args"]["rate"] == 0.0369
+    @test only(program)["args"]["block_number"] == 7
+
+    # Unsupported seal controls must reject the *whole* example, not be no-ops.
+    for attr in ("@guardian(council=5, threshold=3) { }",
+                 "@citizenCast(count=9) { }",
+                 "@merkleRoot(hash=\"0x0\") { }",
+                 "@shrineSplit(shrine=0.5) { }")
+        @test fails(src * "\n" * attr, "not a bound attribute")
+    end
+    @test fails(src * "\n@sabbath() { }", "temporal gate")
+end

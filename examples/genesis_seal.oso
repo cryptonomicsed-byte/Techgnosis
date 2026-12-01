@@ -1,0 +1,17 @@
+// GenesisSeal — compiler-backed tithe step ONLY, not an executable seal.
+//
+// The compiler currently binds tithe, but not guardian, citizenCast,
+// merkleRoot, or shrineSplit. The Sabbath is enforced at VM dispatch and
+// is deliberately not an attribute. A standalone nonreentrant instruction
+// does not protect a seal entry point. Do not bind those names to similar
+// opcodes to make this file compile: that would silently change semantics.
+//
+// Council authorization, a frozen citizen root, one-seal-per-citizen state,
+// reentrancy protection around the actual mint, and an anchored receipt must
+// be implemented and tested in the enforcing Sui/VM layers before a seal
+// can be issued. No zero-hash placeholder is an actual snapshot or proof.
+//
+// This one instruction only calculates a VM tithe; it neither mints a seal
+// nor transfers funds or enforces the shrine split. It is not deployment-ready.
+@tithe(rate=0.0369) {
+}
